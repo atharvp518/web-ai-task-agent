@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal AI Web Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for terminal and table */
+    .terminal-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .terminal-scroll::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    .terminal-scroll::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    .terminal-scroll::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Background gradient accent -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-indigo-950/40 via-slate-950/60 to-transparent"></div>
+
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="mb-8 flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg shadow-indigo-500/20">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Universal AI Web Agent</h1>
+          <p class="mt-0.5 text-sm text-slate-400">Autonomous Chromium browsing, interaction &amp; structured extraction powered by Gemini + browser-use</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-medium text-emerald-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          SSE Live Streaming Ready
+        </span>
+      </div>
+    </header>
+
+    <!-- Control Card -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl backdrop-blur">
+      <!-- Quick Presets -->
+      <div class="mb-6">
+        <div class="mb-2.5 flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Presets</span>
+          <span class="text-xs text-slate-500">Click to auto-fill URL &amp; prompt</span>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onclick="applyPreset('justdial')"
+            class="inline-flex items-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-2 text-xs font-medium text-indigo-200 transition hover:border-indigo-400 hover:bg-indigo-500/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          >
+            <svg class="h-3.5 w-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Justdial: Goa Hotels, Restaurants &amp; Pubs
+          </button>
+
+          <button
+            type="button"
+            onclick="applyPreset('hackernews')"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          >
+            <svg class="h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Hacker News: Top AI &amp; Tech Stories
+          </button>
+
+          <button
+            type="button"
+            onclick="applyPreset('books')"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          >
+            <svg class="h-3.5 w-3.5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Books to Scrape: Mystery &amp; Travel
+          </button>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="agentForm" onsubmit="event.preventDefault(); runAgent();" class="space-y-5">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-4">
+          <div class="md:col-span-3">
+            <label for="url" class="mb-1.5 block text-sm font-medium text-slate-300">Target Website URL</label>
+            <input
+              id="url"
+              type="url"
+              required
+              placeholder="https://www.justdial.com"
+              value="https://www.justdial.com"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            />
+          </div>
+
+          <div>
+            <label for="maxItems" class="mb-1.5 block text-sm font-medium text-slate-300">Max Results</label>
+            <input
+              id="maxItems"
+              type="number"
+              min="0"
+              max="10000"
+              value="15"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="prompt" class="mb-1.5 block text-sm font-medium text-slate-300">Task Prompt (Plain-English Instruction)</label>
+          <textarea
+            id="prompt"
+            rows="3"
+            required
+            placeholder="Describe what the AI agent should search, click, filter, and extract..."
+            class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >Search for hotels, restaurants, and pubs in Goa. Collect top listings from each category including name, rating, address, and phone number.</textarea>
+        </div>
+
+        <div class="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+          <label class="inline-flex cursor-pointer items-center gap-3 select-none">
+            <input
+              id="headless"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500/40 focus:ring-offset-slate-900"
+            />
+            <span class="text-sm text-slate-300">
+              Headless Mode
+              <span class="ml-1 text-xs text-slate-500">(uncheck to watch live Chromium browser)</span>
+            </span>
+          </label>
+
+          <div class="flex items-center gap-3">
+            <button
+              id="stopBtn"
+              type="button"
+              onclick="stopAgent()"
+              class="hidden items-center justify-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+            >
+              Stop Stream
+            </button>
+            <button
+              id="launchBtn"
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-cyan-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg id="launchIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="launchText">Launch AI Agent</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Status / Loading Spinner Banner -->
+    <div id="loadingBanner" class="mt-6 hidden rounded-xl border border-indigo-500/30 bg-indigo-950/40 px-5 py-4">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <svg class="h-5 w-5 animate-spin text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <div>
+            <p id="loadingTitle" class="text-sm font-semibold text-indigo-200">Autonomous AI Agent is running...</p>
+            <p id="loadingSubtitle" class="text-xs text-indigo-300/75">Streaming live browser actions below. Please wait while pages are navigated and extracted.</p>
+          </div>
+        </div>
+        <span id="elapsedTimer" class="font-mono text-xs text-indigo-300">00:00</span>
+      </div>
+    </div>
+
+    <!-- Error Alert Banner -->
+    <div id="errorBanner" class="mt-6 hidden rounded-xl border border-rose-500/40 bg-rose-950/40 px-5 py-4">
+      <div class="flex items-start gap-3">
+        <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="flex-1">
+          <h3 class="text-sm font-semibold text-rose-200">Agent Execution Error</h3>
+          <p id="errorMessage" class="mt-1 whitespace-pre-wrap text-xs text-rose-300/90"></p>
+        </div>
+        <button onclick="hideError()" class="text-rose-400 hover:text-rose-200" aria-label="Dismiss error">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Live Agent Activity Terminal -->
+    <section id="terminalSection" class="mt-6 hidden overflow-hidden rounded-2xl border border-slate-800 bg-[#070b13] shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/90 px-4 py-2.5">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+          </div>
+          <h2 class="font-mono text-xs font-semibold tracking-wide text-slate-200">Agent Activity Terminal</h2>
+          <span id="terminalStatusBadge" class="rounded-full bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] text-indigo-300">LIVE</span>
+          <span id="logCountBadge" class="font-mono text-[11px] text-slate-500">0 events</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearTerminal()"
+            class="rounded-md border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:bg-slate-700"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            id="toggleTerminalBtn"
+            onclick="toggleTerminal()"
+            class="rounded-md border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:bg-slate-700"
+          >
+            Collapse
+          </button>
+        </div>
+      </div>
+      <div
+        id="terminalBody"
+        class="terminal-scroll max-h-80 overflow-y-auto p-4 font-mono text-xs leading-relaxed text-slate-300 space-y-1.5"
+      ></div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="mt-8 hidden space-y-5">
+      <!-- Summary + Export Bar -->
+      <div class="flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-lg font-semibold text-white">Extracted Results</h2>
+            <span id="itemCountBadge" class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-xs font-medium text-cyan-300">0 items</span>
+          </div>
+          <p id="resultSummary" class="text-sm text-slate-400"></p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-3">
+          <button
+            id="downloadCsvBtn"
+            type="button"
+            onclick="downloadCSV()"
+            disabled
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-200 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download CSV
+          </button>
+          <button
+            id="downloadJsonBtn"
+            type="button"
+            onclick="downloadJSON()"
+            disabled
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-indigo-200 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Structured Table -->
+      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-800 text-left text-sm">
+            <thead class="bg-slate-950/70 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <tr>
+                <th scope="col" class="px-4 py-3.5">#</th>
+                <th scope="col" class="px-4 py-3.5">Category</th>
+                <th scope="col" class="px-4 py-3.5">Name</th>
+                <th scope="col" class="px-4 py-3.5">Rating</th>
+                <th scope="col" class="px-4 py-3.5">Location / Address</th>
+                <th scope="col" class="px-4 py-3.5">Contact / Price</th>
+                <th scope="col" class="px-4 py-3.5">Details</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PRESETS = {
+      justdial: {
+        url: 'https://www.justdial.com',
+        maxItems: 15,
+        prompt: 'Search for hotels, restaurants, and pubs in Goa. Collect top listings from each category including name, rating, address, and phone number.'
+      },
+      hackernews: {
+        url: 'https://news.ycombinator.com',
+        maxItems: 15,
+        prompt: 'Extract the top stories from the front page, focusing on AI, developer tools, and startups. Include title, points/rating, domain or author, and comment count/URL in details.'
+      },
+      books: {
+        url: 'https://books.toscrape.com',
+        maxItems: 15,
+        prompt: 'Browse the Mystery and Travel categories and extract book titles, star ratings, availability, prices, and category.'
+      }
+    };
+
+    let currentResult = null;
+    let activeAbortController = null;
+    let timerInterval = null;
+    let logCount = 0;
+    let terminalCollapsed = false;
+
+    function applyPreset(key) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      document.getElementById('url').value = preset.url;
+      document.getElementById('maxItems').value = preset.maxItems;
+      document.getElementById('prompt').value = preset.prompt;
+    }
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showError(message) {
+      document.getElementById('errorMessage').textContent = message;
+      document.getElementById('errorBanner').classList.remove('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('errorBanner').classList.add('hidden');
+    }
+
+    function setRunningState(isRunning) {
+      const launchBtn = document.getElementById('launchBtn');
+      const launchText = document.getElementById('launchText');
+      const stopBtn = document.getElementById('stopBtn');
+      const loadingBanner = document.getElementById('loadingBanner');
+      const statusBadge = document.getElementById('terminalStatusBadge');
+
+      launchBtn.disabled = isRunning;
+      launchText.textContent = isRunning ? 'Agent Running...' : 'Launch AI Agent';
+
+      if (isRunning) {
+        stopBtn.classList.remove('hidden');
+        stopBtn.classList.add('inline-flex');
+        loadingBanner.classList.remove('hidden');
+        statusBadge.textContent = 'LIVE';
+        statusBadge.className = 'rounded-full bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] text-indigo-300';
+        startElapsedTimer();
+      } else {
+        stopBtn.classList.add('hidden');
+        stopBtn.classList.remove('inline-flex');
+        loadingBanner.classList.add('hidden');
+        stopElapsedTimer();
+      }
+    }
+
+    function startElapsedTimer() {
+      stopElapsedTimer();
+      const start = Date.now();
+      const el = document.getElementById('elapsedTimer');
+      el.textContent = '00:00';
+      timerInterval = setInterval(() => {
+        const totalSec = Math.floor((Date.now() - start) / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        el.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopElapsedTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function clearTerminal() {
+      document.getElementById('terminalBody').innerHTML = '';
+      logCount = 0;
+      document.getElementById('logCountBadge').textContent = '0 events';
+    }
+
+    function toggleTerminal() {
+      const body = document.getElementById('terminalBody');
+      const btn = document.getElementById('toggleTerminalBtn');
+      terminalCollapsed = !terminalCollapsed;
+      if (terminalCollapsed) {
+        body.classList.add('hidden');
+        btn.textContent = 'Expand';
+      } else {
+        body.classList.remove('hidden');
+        btn.textContent = 'Collapse';
+      }
+    }
+
+    function appendTerminalLog(entry) {
+      const section = document.getElementById('terminalSection');
+      const body = document.getElementById('terminalBody');
+      section.classList.remove('hidden');
+
+      logCount += 1;
+      document.getElementById('logCountBadge').textContent = `${logCount} event${logCount === 1 ? '' : 's'}`;
+
+      const line = document.createElement('div');
+      line.className = 'flex items-start gap-2.5 border-l-2 pl-2.5 py-0.5 ' + getBorderClass(entry.level);
+
+      const ts = escapeHtml(entry.timestamp || new Date().toLocaleTimeString());
+      const stepText = entry.step !== null && entry.step !== undefined ? `STEP ${entry.step}` : (entry.level || 'INFO');
+      const badgeClass = getStepBadgeClass(entry.level, entry.step);
+      const msg = escapeHtml(entry.message || '');
+
+      line.innerHTML = `
+        <span class="shrink-0 text-slate-500">[${ts}]</span>
+        <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${badgeClass}">${escapeHtml(stepText)}</span>
+        <span class="break-words text-slate-200">${msg}</span>
+      `;
+
+      body.appendChild(line);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function getBorderClass(level) {
+      const lvl = (level || '').toUpperCase();
+      if (lvl === 'ERROR' || lvl === 'CRITICAL') return 'border-rose-500/70';
+      if (lvl === 'WARNING') return 'border-amber-500/70';
+      if (lvl === 'SUCCESS') return 'border-emerald-500/70';
+      return 'border-indigo-500/40';
+    }
+
+    function getStepBadgeClass(level, step) {
+      const lvl = (level || '').toUpperCase();
+      if (lvl === 'ERROR' || lvl === 'CRITICAL') return 'bg-rose-500/20 text-rose-300';
+      if (lvl === 'WARNING') return 'bg-amber-500/20 text-amber-300';
+      if (lvl === 'SUCCESS') return 'bg-emerald-500/20 text-emerald-300';
+      if (step !== null && step !== undefined) return 'bg-cyan-500/20 text-cyan-300';
+      return 'bg-slate-800 text-slate-300';
+    }
+
+    function renderResults(data) {
+      currentResult = data;
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const resultsSection = document.getElementById('resultsSection');
+      const tbody = document.getElementById('resultsTableBody');
+
+      document.getElementById('resultSummary').textContent = data?.summary || 'Extraction completed.';
+      document.getElementById('itemCountBadge').textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center text-sm text-slate-400">
+              No structured items were extracted. Check the Agent Activity Terminal above for details.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = items.map((item, idx) => `
+          <tr class="transition hover:bg-slate-800/40">
+            <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-500">${idx + 1}</td>
+            <td class="whitespace-nowrap px-4 py-3.5">
+              <span class="inline-flex rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-300">
+                ${escapeHtml(item.category || 'General')}
+              </span>
+            </td>
+            <td class="px-4 py-3.5 font-medium text-white">${escapeHtml(item.name || '—')}</td>
+            <td class="whitespace-nowrap px-4 py-3.5 text-amber-300">${escapeHtml(item.rating || '—')}</td>
+            <td class="px-4 py-3.5 text-slate-300">${escapeHtml(item.location_or_address || '—')}</td>
+            <td class="px-4 py-3.5 font-mono text-xs text-cyan-300">${escapeHtml(item.contact_or_price || '—')}</td>
+            <td class="max-w-xs px-4 py-3.5 text-xs text-slate-400">${escapeHtml(item.details || '—')}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('downloadCsvBtn').disabled = items.length === 0;
+      document.getElementById('downloadJsonBtn').disabled = !data;
+      resultsSection.classList.remove('hidden');
+    }
+
+    function stopAgent() {
+      if (activeAbortController) {
+        activeAbortController.abort();
+        activeAbortController = null;
+        appendTerminalLog({
+          timestamp: new Date().toLocaleTimeString(),
+          level: 'WARNING',
+          step: null,
+          message: 'Stream aborted by user.'
+        });
+        const statusBadge = document.getElementById('terminalStatusBadge');
+        statusBadge.textContent = 'ABORTED';
+        statusBadge.className = 'rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] text-amber-300';
+        setRunningState(false);
+      }
+    }
+
+    async function runAgent() {
+      const url = document.getElementById('url').value.trim();
+      const prompt = document.getElementById('prompt').value.trim();
+      const parsedMaxItems = parseInt(document.getElementById('maxItems').value, 10);
+      const maxItems = Number.isNaN(parsedMaxItems) ? 15 : Math.min(10000, Math.max(0, parsedMaxItems));
+      const headless = document.getElementById('headless').checked;
+
+      if (!url || !prompt) {
+        showError('Please enter both a Target URL and a Task Prompt.');
+        return;
+      }
+
+      hideError();
+      currentResult = null;
+      document.getElementById('downloadCsvBtn').disabled = true;
+      document.getElementById('downloadJsonBtn').disabled = true;
+      document.getElementById('resultsSection').classList.add('hidden');
+
+      // Show and reset terminal
+      clearTerminal();
+      terminalCollapsed = false;
+      document.getElementById('terminalBody').classList.remove('hidden');
+      document.getElementById('toggleTerminalBtn').textContent = 'Collapse';
+      document.getElementById('terminalSection').classList.remove('hidden');
+
+      setRunningState(true);
+      appendTerminalLog({
+        timestamp: new Date().toLocaleTimeString(),
+        level: 'INFO',
+        step: null,
+        message: `Connecting to SSE stream for ${url} (max_items=${maxItems}, headless=${headless})...`
+      });
+
+      activeAbortController = new AbortController();
+      const statusBadge = document.getElementById('terminalStatusBadge');
+
+      try {
+        const response = await fetch('/api/stream-agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, prompt, max_items: maxItems, headless }),
+          signal: activeAbortController.signal
+        });
+
+        if (!response.ok) {
+          let errText = `HTTP ${response.status}`;
+          try {
+            const errJson = await response.json();
+            errText = errJson.detail || JSON.stringify(errJson);
+          } catch (_) {}
+          throw new Error(errText);
+        }
+
+        if (!response.body) {
+          throw new Error('ReadableStream not supported by this browser.');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let receivedTerminalEvent = false;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split(/\r?\n\r?\n/);
+          buffer = frames.pop() || '';
+
+          for (const frame of frames) {
+            const lines = frame.split(/\r?\n/);
+            for (const line of lines) {
+              if (!line.startsWith('data:')) continue;
+              const rawJson = line.slice(5).trim();
+              if (!rawJson) continue;
+
+              let evt;
+              try {
+                evt = JSON.parse(rawJson);
+              } catch (parseErr) {
+                console.warn('Malformed SSE event:', rawJson, parseErr);
+                continue;
+              }
+
+              if (evt.type === 'log') {
+                appendTerminalLog(evt);
+              } else if (evt.type === 'result') {
+                receivedTerminalEvent = true;
+                appendTerminalLog({
+                  timestamp: evt.timestamp || new Date().toLocaleTimeString(),
+                  level: 'SUCCESS',
+                  step: null,
+                  message: `Extraction completed! Received ${(evt.data?.items || []).length} structured item(s).`
+                });
+                statusBadge.textContent = 'DONE';
+                statusBadge.className = 'rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-300';
+                renderResults(evt.data);
+              } else if (evt.type === 'error') {
+                receivedTerminalEvent = true;
+                const errMsg = evt.message || 'Unknown error occurred during agent run.';
+                appendTerminalLog({
+                  timestamp: evt.timestamp || new Date().toLocaleTimeString(),
+                  level: 'ERROR',
+                  step: null,
+                  message: errMsg
+                });
+                statusBadge.textContent = 'ERROR';
+                statusBadge.className = 'rounded-full bg-rose-500/15 px-2 py-0.5 font-mono text-[11px] text-rose-300';
+                showError(errMsg);
+              }
+            }
+          }
+        }
+
+        if (!receivedTerminalEvent && !currentResult) {
+          statusBadge.textContent = 'CLOSED';
+          statusBadge.className = 'rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] text-amber-300';
+          showError('Stream closed before a final result or error event was received.');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          statusBadge.textContent = 'ERROR';
+          statusBadge.className = 'rounded-full bg-rose-500/15 px-2 py-0.5 font-mono text-[11px] text-rose-300';
+          appendTerminalLog({
+            timestamp: new Date().toLocaleTimeString(),
+            level: 'ERROR',
+            step: null,
+            message: err.message || String(err)
+          });
+          showError(err.message || 'Failed to communicate with backend.');
+        }
+      } finally {
+        activeAbortController = null;
+        setRunningState(false);
+      }
+    }
+
+    function downloadJSON() {
+      if (!currentResult) return;
+      const blob = new Blob([JSON.stringify(currentResult, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `ai-web-agent-results-${Date.now()}.json`);
+    }
+
+    function downloadCSV() {
+      const items = currentResult?.items || [];
+      if (items.length === 0) return;
+
+      const headers = ['category', 'name', 'rating', 'location_or_address', 'contact_or_price', 'details'];
+      const csvEscape = (val) => {
+        const str = val === null || val === undefined ? '' : String(val);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const rows = [
+        headers.join(','),
+        ...items.map(item => headers.map(h => csvEscape(item[h])).join(','))
+      ];
+
+      const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, `ai-web-agent-results-${Date.now()}.csv`);
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
